@@ -1,0 +1,28 @@
+# Debugging
+
+## Remote debugging
+
+This method has you log directly into the running Travis-CI container via `ssh`. However, it is fairly inconvenient because there is a short time limit for debugging and (unlikely, but possible) you may have to spend time compiling prerequisites manually (only if they are not in the job cache).
+
+- Click the 'Debug job' button on the job page, e.g. [see here](https://travis-ci.com/ValeevGroup/mpqc4/jobs/96879700)
+- The job will start booting up ... watch until the output stops. Execute the `ssh` command listed in the output. __N.B.__ To ssh you may need to explicitly use an SSH key, i.e. `ssh -i <key file> <address>`. Ask Google to learn how to create an SSH key.
+- Cut and paste the commands listed in `.travis.yml` in `before_install` section ... this will compile all prerequisites. These scripts do not exist remotely, so you will need to cut and paste the contents of these scripts.
+
+There is a 30 minute limit, so you will probably want to use the local debugging method for more serious debugging.
+
+## Local debugging
+This method requires Docker installed on your local machine. This also assumes that you start at the top of the MPQC source tree.
+1. Create a Travis-CI 'Trusty' docker image: `bin/docker-travis-build.sh`
+2. Run a container using the newly created image: `docker run -it mpqc4-travis-debug bash -l`
+3. `cd /home/travis/_build`
+4. Configure the job to use the appropriate compiler, compiler version, and debug/release build type:
+  * `export BUILD_TYPE=B`, where `B` is `Debug` or `Release`.
+  * If want to use GNU C++ compiler (gcc):
+    * `export GCC_VERSION=VVV` where `VVV` should be the GCC version to be used. The currently valid values are `4.9`, `5`, `6`, and `7`.
+    * `export CXX=g++`
+  * If want to use Clang C++ compiler (clang++):
+    * `export GCC_VERSION=7`
+    * `export CXX=clang++`
+5. Build prerequisites (MPICH, libint, TiledArray): `./build-prereqs.sh`
+  * If you plan to use this container multiple times it might make sense to take a snapshot at this point to avoid having to recompile the prerequisites each and every time. Store it as a separate image ... google for how. Next time to start debugging you will just execute step 2 with the new image name, execute step 3, and go directly to step 6.
+6. Build MPQC and run tests `./build-linux.sh`
