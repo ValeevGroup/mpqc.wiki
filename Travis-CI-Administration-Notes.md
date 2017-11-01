@@ -23,6 +23,6 @@ This method requires Docker installed on your local machine. This also assumes t
   * If want to use Clang C++ compiler (clang++):
     * `export GCC_VERSION=7`
     * `export CXX=clang++`
-5. Build prerequisites (MPICH, libint, TiledArray): `./build-prereqs.sh`
-  * If you plan to use this container multiple times it might make sense to take a snapshot at this point to avoid having to recompile the prerequisites each and every time. Store it as a separate image ... google for how. Next time to start debugging you will just execute step 2 with the new image name, execute step 3, and go directly to step 6.
-6. Build MPQC and run tests `./build-linux.sh`
+5. Build prerequisites (MPICH, libint, TiledArray), MPQC, and run tests: `./build.sh`
+
+If you plan to use this container multiple times it might make sense to take a snapshot at this point to avoid having to recompile the prerequisites each and every time. Store it as a separate image ... google for how. Next time to start debugging you will need to pull updates to MPQC source (do `cd /home/travis/build/ValeevGroup/mpqc4 && git pull`), then execute step 2 with the new image name, execute step 3, and go directly to step 6.
