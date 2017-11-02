@@ -28,4 +28,12 @@ This method requires Docker installed on your local machine. This also assumes t
 ### Notes
 * According to [Travis-CI docs](https://docs.travis-ci.com/user/reference/overview/) you want to configure your Docker to run containers with 2 cores and 4 GB of RAM to best match the production environment.
 * If you plan to use this container multiple times it might make sense to take a snapshot at this point to avoid having to recompile the prerequisites each and every time. Store it as a separate image, e.g. `docker commit container_id mpqc4-travis-debug:clang-debug`, where `container_id` can be found in the output of `docker ps`. Next time to start debugging you will need to pull updates to MPQC source (do `cd /home/travis/build/ValeevGroup/mpqc4 && git pull`), then execute step 2 with the new image name, execute step 3, and go directly to step 6.
-* To debug parallel jobs you want to give `-D` to the mpqc executable. You will also need to run the container so that it can connect to the XWindows server on it as explained [here](https://fredrikaverpil.github.io/2016/07/31/docker-for-mac-and-gui-applications/).
+* To install `gdb` execute `apt-get update && apt-get install gdb`. Also, it appears that to be able to attach `gdb` or any other debugger to a running process you must run the Docker container in privileged mode as `docker run --privileged -it mpqc4-travis-debug:clang-debug bash -l`.
+* To debug parallel jobs you want to give `-D` to the mpqc executable. You will then also need to run the container so that it can connect to the XWindows server on it as explained [here](https://fredrikaverpil.github.io/2016/07/31/docker-for-mac-and-gui-applications/). __N.B.__ I never managed to get the XWindows port magic, so what I do is start an ssh server in the container and log in from an `xterm`:
+  * Connect sshd's port of the container (22) to an unprivileged port (say, 2222) of the host: `docker run -p 127.0.0.1:2222:22 --privileged -it mpqc4-travis-debug:clang-debug bash -l`
+  * Generate host keys: `ssh-keygen -A`
+  * Create a root password: `passwd` and follow prompts. No need to be fancy: security is not a concern here, but `passwd` will not accept an empty password. N.B. This is easier than setting up a pubkey login, so don't bother with that.
+  * Edit `/etc/ssh/sshd_config` and allow root to log in by ensuring that `PermitRootLogin` and `PasswordAuthentication` are set to `yes`.
+  * Start ssh server: `/etc/init.d/ssh start`
+  * You should be able to log in from an xterm on the host side: `ssh -X -p 2222 root@localhost`
+  * Now run MPQC with `-D` and MPQC will be able to launch xterm windows.
