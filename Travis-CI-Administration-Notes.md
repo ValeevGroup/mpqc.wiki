@@ -2,7 +2,7 @@
 
 ## Basic Facts
 * Travis CI configuration is in file `.travis.yml`, and build scripts are in `bin/build-*linux.sh`. Only Linux builds are currently supported.
-* MPICH, Libint, and MADNESS+TiledArray installation directories are cached. __Build scripts only verify the presence of installed directories, and do not update them if their configuration (e.g. static vs. shared, or code version) has changed.__ Thus it is admin's responsibility to manually wipe out the cache on a per-branch basis.__ It is the easiest to do via the Travis-CI web interface (click on 'More Options' menu at the top right, select 'Caches', etc.).
+* MPICH, Libint, and MADNESS+TiledArray installation directories are _cached_. **Build scripts only verify the presence of installed directories, and do not update them if their configuration (e.g. static vs. shared, or code version) has changed. _Thus it is admin's responsibility to manually wipe out the cache on a per-branch basis_.** It is the easiest to do via the Travis-CI web interface (click on 'More Options' menu at the top right, select 'Caches', etc.).
 
 # Debugging
 
